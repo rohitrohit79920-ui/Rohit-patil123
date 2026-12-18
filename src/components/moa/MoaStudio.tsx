@@ -65,8 +65,8 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
   const adrScenes = drug.storyboardData.adrScenes;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [stageMode, setStageMode] = useState<StageMode>('2d');
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [stageMode, setStageMode] = useState<StageMode>('3d');
+  const [isPlaying, setIsPlaying] = useState(true);
   const [stepMode, setStepMode] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [zoom, setZoom] = useState(1);
@@ -90,7 +90,7 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
     setSelectedNode(null);
     setInspected3d(null);
     setZoom(1);
-    setIsPlaying(false);
+    setIsPlaying(true);
     if (speechSupported) window.speechSynthesis.cancel();
   }, [drug.slug, speechSupported]);
 
@@ -102,7 +102,7 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
       setActiveIndex(idx);
       setActiveStepIndex(0);
       setElapsedInScene(0);
-      setStageMode('2d');
+      setStageMode((m) => (m === 'flowchart' ? '3d' : m));
       setSelectedNode(null);
       setIsPlaying(true);
     }
@@ -200,9 +200,9 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
             <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/75 dark:bg-slate-900">
               {(
                 [
+                  { id: '3d', label: '3D CGI Stage', icon: Box },
                   { id: '2d', label: '2D Cellular Stage', icon: Layers },
                   { id: 'flowchart', label: 'Flowchart', icon: GitBranch },
-                  { id: '3d', label: '3D Binding View', icon: Box },
                 ] as const
               ).map((tab) => {
                 const Icon = tab.icon;
@@ -227,54 +227,54 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
 
             {/* Stage Utility Controls */}
             <div className="flex items-center gap-1.5">
+              {stageMode !== 'flowchart' && (
+                <button
+                  type="button"
+                  onClick={() => setShowLabels((v) => !v)}
+                  aria-pressed={showLabels}
+                  title="Toggle molecular labels"
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                    showLabels
+                      ? 'border-cyan-500/50 text-cyan-800 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/30'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  <Tag className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Labels</span>
+                </button>
+              )}
               {stageMode === '2d' && (
-                <>
+                <div className="flex items-center border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden">
                   <button
                     type="button"
-                    onClick={() => setShowLabels((v) => !v)}
-                    aria-pressed={showLabels}
-                    title="Toggle molecular labels"
-                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
-                      showLabels
-                        ? 'border-cyan-500/50 text-cyan-800 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/30'
-                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-                    }`}
+                    onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.15).toFixed(2))))}
+                    aria-label="Zoom out"
+                    className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
-                    <Tag className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Labels</span>
+                    <ZoomOut className="w-3.5 h-3.5" />
                   </button>
-                  <div className="flex items-center border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden">
+                  <span className="px-2 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                    {Math.round(zoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))))}
+                    aria-label="Zoom in"
+                    className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5" />
+                  </button>
+                  {zoom !== 1 && (
                     <button
                       type="button"
-                      onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.15).toFixed(2))))}
-                      aria-label="Zoom out"
-                      className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      onClick={() => setZoom(1)}
+                      aria-label="Reset zoom"
+                      className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border-l border-slate-200 dark:border-slate-800"
                     >
-                      <ZoomOut className="w-3.5 h-3.5" />
+                      <Maximize2 className="w-3.5 h-3.5" />
                     </button>
-                    <span className="px-2 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                      {Math.round(zoom * 100)}%
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))))}
-                      aria-label="Zoom in"
-                      className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    >
-                      <ZoomIn className="w-3.5 h-3.5" />
-                    </button>
-                    {zoom !== 1 && (
-                      <button
-                        type="button"
-                        onClick={() => setZoom(1)}
-                        aria-label="Reset zoom"
-                        className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border-l border-slate-200 dark:border-slate-800"
-                      >
-                        <Maximize2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </>
+                  )}
+                </div>
               )}
               <span className="ml-1 text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                 {String(activeIndex + 1).padStart(2, '0')} / {String(allScenes.length).padStart(2, '0')}
@@ -310,7 +310,7 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
                 onJumpToScene={(num) => {
                   const idx = coreScenes.findIndex((s) => s.sceneNumber === num);
                   selectSceneIndex(idx >= 0 ? idx : 0);
-                  setStageMode('2d');
+                  setStageMode('3d');
                 }}
               />
             )}
@@ -318,8 +318,16 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
               <MolecularViewer3D
                 config={drug.storyboardData.threeD}
                 scene={activeScene}
+                drugName={drug.genericName}
+                drugClass={drug.drugClass}
                 isPlaying={isPlaying}
+                onTogglePlay={() => setIsPlaying((p) => !p)}
                 speed={speed}
+                onSpeedChange={setSpeed}
+                showLabels={showLabels}
+                onToggleLabels={() => setShowLabels((v) => !v)}
+                showSubtitles={showSubtitles}
+                subtitleText={activeScene.subtitle}
                 isDark={isDark}
                 onInspect={(info) => {
                   setInspected3d(info);
@@ -474,7 +482,7 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto pm-scroll p-5 space-y-5 max-h-[540px]">
+          <div className="flex-1 overflow-y-auto pm-scroll p-5 space-y-5 max-h-[600px]">
             {/* Scene Explanation */}
             <div>
               <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
@@ -634,7 +642,7 @@ export const MoaStudio: React.FC<MoaStudioProps> = ({
                   type="button"
                   onClick={() => {
                     selectSceneIndex(idx);
-                    setStageMode('2d');
+                    setStageMode((m) => (m === 'flowchart' ? '3d' : m));
                   }}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                     active
