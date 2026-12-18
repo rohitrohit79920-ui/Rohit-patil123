@@ -1,0 +1,6 @@
+{
+  "name": "PharmaMotion AI",
+  "description": "Interactive AI-powered pharmacology learning and drug mechanism of action (MOA) animation platform for pharmacy and medical students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .dark body,
+  body:where(.dark, .dark *) {
+    letter-spacing: 0.005em;
+  }
+}
+
+@keyframes pm-flow-dash {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pm-flow-dash-slow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pm-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes pm-float-y {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pm-dock-shake {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+.pm-edge-flow {
+  animation: pm-flow-dash var(--pm-flow-dur, 1.4s) linear infinite;
+}
+
+.pm-edge-flow-slow {
+  animation: pm-flow-dash-slow var(--pm-flow-dur, 2.8s) linear infinite;
+}
+
+.pm-node-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pm-breathe 2.6s ease-in-out infinite;
+}
+
+.pm-node-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pm-float-y 3.2s ease-in-out infinite;
+}
+
+.pm-node-hyper {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pm-dock-shake 0.7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-edge-flow,
+  .pm-edge-flow-slow,
+  .pm-node-breathe,
+  .pm-node-float,
+  .pm-node-hyper {
+    animation: none !important;
+  }
+}
+
+/* Subtle custom scrollbars for studio decks */
+.pm-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.pm-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pm-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 3px;
+}
+.pm-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
